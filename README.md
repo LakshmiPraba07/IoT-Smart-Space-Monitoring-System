@@ -1,55 +1,61 @@
-# IoT-Smart-Space-Monitoring-System
 # ESP32-Based IoT Distance and Motion Monitoring System
 
 ## Project Overview
-This project uses ESP32, an ultrasonic sensor, and a motion sensor to monitor distance and detect movement. The sensor data is sent to the ThingSpeak cloud platform for remote monitoring.
+This project is developed using an ESP32 microcontroller, an ultrasonic sensor, and a PIR motion sensor. It measures the distance of nearby objects and detects human movement.
 
-## Objective
-- Measure distance using an ultrasonic sensor.
-- Detect movement using a motion sensor.
+The system was tested using the Wokwi simulator and real sensor hardware. Sensor readings are displayed through the Serial Monitor.
+
+## Objectives
+- Measure object distance using an ultrasonic sensor.
+- Detect movement using a PIR motion sensor.
 - Process sensor data using ESP32.
-- Send sensor readings to ThingSpeak.
-- Monitor sensor data through cloud integration.
+- Display distance and motion status in the Serial Monitor.
+- Test the system through simulation and real hardware.
 
 ## Components Used
 - ESP32 Development Board
-- Ultrasonic Sensor
+- Ultrasonic Sensor (HC-SR04)
 - PIR Motion Sensor
 - Connecting Wires
 
-## Software and Platforms Used
+## Software and Tools Used
 - Arduino IDE
 - Wokwi Simulator
-- ThingSpeak IoT Platform
-
-## Project Features
-- Real-time distance measurement.
-- Motion detection.
-- Serial Monitor output.
-- Cloud data logging using ThingSpeak.
-- Successful data transmission response.
 
 ## Working Principle
-1. The ultrasonic sensor measures the distance of an object.
-2. The motion sensor detects movement.
-3. ESP32 processes the sensor readings.
-4. The readings are displayed in the Arduino Serial Monitor.
-5. Sensor data is uploaded to ThingSpeak for monitoring.
+1. The ultrasonic sensor measures the distance between the sensor and an object.
+2. The PIR motion sensor detects movement in its sensing area.
+3. The ESP32 reads and processes both sensor outputs.
+4. The distance and motion status are displayed in the Serial Monitor.
 
-## Output
-The system displays distance and motion status in the Serial Monitor. The sensor data is also sent to the ThingSpeak cloud platform.
+## Project Features
+- Distance measurement in centimetres.
+- Motion detection.
+- Real-time sensor readings.
+- Serial Monitor output.
+- Simulation and hardware testing.
+
+## Testing and Results
+The project was tested in two ways:
+
+- **Simulation:** Circuit and sensor operation were tested using Wokwi.
+- **Hardware Testing:** Real sensors were connected to the ESP32 and tested.
+
+The Serial Monitor displays the measured distance and motion detection status.
 
 ## Applications
 - Smart space monitoring.
-- Object distance monitoring.
+- Object distance detection.
 - Motion detection systems.
+- Basic security monitoring.
 - IoT-based monitoring applications.
 
 ## Project Files
-- Arduino source code
+- ESP32 Arduino source code
 - Circuit diagram
-- Serial Monitor output screenshot
+- Serial Monitor output
 - Working demonstration video
 
 ## Project Status
-Working Prototype
+Completed – Simulation and real sensor testing.
+
