@@ -1,0 +1,157 @@
+
+#include <WiFi.h>
+#include <HTTPClient.h>
+
+// WiFi credentials
+const char* ssid = "Wokwi-GUEST";
+const char* password = "";
+
+// ThingSpeak details
+String channelID = " 3613446";
+String writeAPIKey = "E6X5NQYA6898Q7DS";
+String readAPIKey = "0OVF1R2NAA4MU1RN";
+
+// Sensor pins
+#define TRIG 5
+#define ECHO 18
+#define PIR 27
+
+// Extract field values from JSON
+String getField(String data, String field) {
+  int start = data.indexOf("\"" + field + "\":");
+
+  if (start == -1) {
+    return "No Data";
+  }
+
+  start = data.indexOf(":", start) + 1;
+
+  while (start < data.length() &&
+         (data[start] == ' ' || data[start] == '"')) {
+    start++;
+  }
+
+  int end = data.indexOf("\"", start);
+
+  if (end == -1) {
+    end = data.indexOf(",", start);
+  }
+
+  if (end == -1) {
+    end = data.indexOf("}", start);
+  }
+
+  return data.substring(start, end);
+}
+
+void setup() {
+  Serial.begin(115200);
+
+  pinMode(TRIG, OUTPUT);
+  pinMode(ECHO, INPUT);
+  pinMode(PIR, INPUT);
+
+  // Connect WiFi
+  WiFi.begin(ssid, password);
+
+  Serial.print("Connecting to WiFi");
+
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+
+  Serial.println("\nWiFi Connected!");
+}
+
+void loop() {
+
+  // READ ULTRASONIC SENSOR
+  digitalWrite(TRIG, LOW);
+  delayMicroseconds(2);
+
+  digitalWrite(TRIG, HIGH);
+  delayMicroseconds(10);
+
+  digitalWrite(TRIG, LOW);
+
+  long duration = pulseIn(ECHO, HIGH, 30000);
+
+  float distance = duration * 0.0343 / 2;
+
+  // READ PIR SENSOR
+  int motion = digitalRead(PIR);
+
+  Serial.println("\n--- SENSOR READINGS ---");
+
+  Serial.print("Distance: ");
+  Serial.print(distance);
+  Serial.println(" cm");
+
+  Serial.print("Motion: ");
+  Serial.println(motion == HIGH ? "Detected" : "Not Detected");
+
+  if (WiFi.status() == WL_CONNECTED) {
+
+    HTTPClient http;
+
+    // WRITE DATA TO THINGSPEAK
+    String writeURL = "http://api.thingspeak.com/update?api_key=";
+    writeURL += writeAPIKey;
+    writeURL += "&field1=" + String(distance);
+    writeURL += "&field2=" + String(motion);
+
+    http.begin(writeURL);
+
+    int writeResponse = http.GET();
+
+    Serial.print("\nWrite Response: ");
+    Serial.println(writeResponse);
+
+    if (writeResponse > 0) {
+      String result = http.getString();
+      Serial.print("Entry ID: ");
+      Serial.println(result);
+    }
+
+    http.end();
+
+    delay(1000);
+
+    // READ LATEST DATA FROM THINGSPEAK
+    String readURL = "http://api.thingspeak.com/channels/";
+    readURL += channelID;
+    readURL += "/feeds/last.json?api_key=";
+    readURL += readAPIKey;
+
+    http.begin(readURL);
+
+    int readResponse = http.GET();
+
+    Serial.print("\nRead Response: ");
+    Serial.println(readResponse);
+
+    if (readResponse == 200) {
+
+      String data = http.getString();
+
+      Serial.println("ThingSpeak Latest Data:");
+
+      Serial.print("Distance: ");
+      Serial.print(getField(data, "field1"));
+      Serial.println(" cm");
+
+      Serial.print("Motion: ");
+      Serial.println(getField(data, "field2"));
+
+    } else {
+      Serial.println("Reading Failed!");
+    }
+
+    http.end();
+  }
+
+  Serial.println("\n------------------------");
+
+  delay(20000);
+}
